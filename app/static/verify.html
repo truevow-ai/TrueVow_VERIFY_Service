@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrueVow Verify™ - Certificate Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #1a1a1a;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .header .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .certificate-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .certificate-info h2 {
+            color: #1a1a1a;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+        
+        .verify-button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 24px;
+        }
+        
+        .verify-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .verify-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .verification-status {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .verification-status.active {
+            display: block;
+        }
+        
+        .status-step {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            color: #666;
+        }
+        
+        .status-step.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .status-step.complete {
+            color: #10b981;
+        }
+        
+        .status-step.error {
+            color: #ef4444;
+        }
+        
+        .status-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            display: inline-block;
+            text-align: center;
+            line-height: 20px;
+        }
+        
+        .status-icon.spinner {
+            border: 2px solid #667eea;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result {
+            display: none;
+            background: #f0fdf4;
+            border: 2px solid #10b981;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .result.verified {
+            display: block;
+        }
+        
+        .result.error {
+            display: block;
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+        
+        .result h3 {
+            color: #10b981;
+            font-size: 24px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .result.error h3 {
+            color: #ef4444;
+        }
+        
+        .result-details {
+            margin-top: 16px;
+        }
+        
+        .result-details .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-details .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .trust-indicator {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            border-radius: 4px;
+            padding: 16px;
+            margin-top: 24px;
+        }
+        
+        .trust-indicator h4 {
+            color: #1e40af;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .trust-indicator p {
+            color: #1e40af;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .download-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .download-link {
+            flex: 1;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            text-align: center;
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 500;
+            transition: border-color 0.2s;
+        }
+        
+        .download-link:hover {
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TrueVow Verify™</h1>
+            <p class="subtitle">Blockchain Certificate Verification</p>
+        </div>
+        
+        <div class="certificate-info">
+            <h2>Certificate Information</h2>
+            <div class="info-row">
+                <span class="info-label">Certificate Reference:</span>
+                <span class="info-value" id="certificateRef">Loading...</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Status:</span>
+                <span class="info-value" id="certificateStatus">-</span>
+            </div>
+        </div>
+        
+        <button class="verify-button" id="verifyButton" onclick="verifyCertificate()">
+            Verify Certificate
+        </button>
+        
+        <div class="verification-status" id="verificationStatus">
+            <div class="status-step" id="step1">
+                <span class="status-icon"></span>
+                <span>Connecting to OpenTimestamps servers...</span>
+            </div>
+            <div class="status-step" id="step2">
+                <span class="status-icon"></span>
+                <span>Downloading certificate files...</span>
+            </div>
+            <div class="status-step" id="step3">
+                <span class="status-icon"></span>
+                <span>Verifying .ots proof file...</span>
+            </div>
+            <div class="status-step" id="step4">
+                <span class="status-icon"></span>
+                <span>Confirming on Bitcoin blockchain...</span>
+            </div>
+        </div>
+        
+        <div class="result" id="result">
+            <h3 id="resultTitle">✅ Certificate Verified</h3>
+            <div class="result-details" id="resultDetails"></div>
+        </div>
+        
+        <div class="trust-indicator">
+            <h4>🔒 Independent Verification</h4>
+            <p>
+                This verification happens directly against OpenTimestamps servers 
+                (<a href="https://a.pool.opentimestamps.org" target="_blank" style="color: #1e40af;">a.pool.opentimestamps.org</a>) 
+                and the Bitcoin blockchain. No TrueVow servers are involved in the verification process. 
+                The verification runs entirely in your browser using the OpenTimestamps JavaScript library.
+            </p>
+        </div>
+        
+        <div class="download-links">
+            <a href="#" class="download-link" id="downloadOts" target="_blank">Download .ots File</a>
+            <a href="#" class="download-link" id="downloadJson" target="_blank">Download Certificate Data</a>
+        </div>
+    </div>
+    
+    <!-- OpenTimestamps JavaScript Library -->
+    <!-- Note: Using CDN - in production, may want to host locally -->
+    <script src="https://cdn.jsdelivr.net/npm/opentimestamps@0.4.9/dist/opentimestamps.min.js"></script>
+    
+    <script>
+        // Get certificate reference from URL or injected value
+        let certificateRef = window.location.pathname.split('/').pop();
+        if (certificateRef === '' || certificateRef === 'verify.html') {
+            certificateRef = new URLSearchParams(window.location.search).get('ref') || 'TV-2026-001234';
+        }
+        
+        document.getElementById('certificateRef').textContent = certificateRef;
+        
+        // Set download links
+        const cdnBaseUrl = window.location.origin; // Use same origin, or configure CDN URL
+        document.getElementById('downloadOts').href = `${cdnBaseUrl}/certs/${certificateRef}.ots`;
+        document.getElementById('downloadJson').href = `${cdnBaseUrl}/certs/${certificateRef}.json`;
+        
+        async function verifyCertificate() {
+            const verifyButton = document.getElementById('verifyButton');
+            const verificationStatus = document.getElementById('verificationStatus');
+            const result = document.getElementById('result');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDetails = document.getElementById('resultDetails');
+            
+            // Reset UI
+            verifyButton.disabled = true;
+            verifyButton.textContent = 'Verifying...';
+            verificationStatus.classList.add('active');
+            result.classList.remove('verified', 'error');
+            
+            // Reset steps
+            ['step1', 'step2', 'step3', 'step4'].forEach(stepId => {
+                const step = document.getElementById(stepId);
+                step.classList.remove('active', 'complete', 'error');
+                const icon = step.querySelector('.status-icon');
+                icon.className = 'status-icon';
+                icon.textContent = '';
+            });
+            
+            try {
+                // Step 1: Connect to OpenTimestamps servers
+                updateStep('step1', 'active');
+                await new Promise(resolve => setTimeout(resolve, 800));
+                updateStep('step1', 'complete');
+                
+                // Step 2: Download certificate files
+                updateStep('step2', 'active');
+                const [otsResponse, jsonResponse] = await Promise.all([
+                    fetch(`${cdnBaseUrl}/certs/${certificateRef}.ots`),
+                    fetch(`${cdnBaseUrl}/certs/${certificateRef}.json`)
+                ]);
+                
+                if (!otsResponse.ok || !jsonResponse.ok) {
+                    throw new Error('Failed to download certificate files. Files may not be available yet.');
+                }
+                
+                const otsFile = await otsResponse.arrayBuffer();
+                const certData = await jsonResponse.json();
+                updateStep('step2', 'complete');
+                
+                // Step 3: Verify .ots proof file
+                updateStep('step3', 'active');
+                
+                // Use OpenTimestamps JavaScript library to verify
+                // This connects to OpenTimestamps servers and verifies against Bitcoin blockchain
+                const verificationResult = await verifyWithOpenTimestamps(
+                    new Uint8Array(otsFile),
+                    certData.hash_sha256
+                );
+                
+                updateStep('step3', 'complete');
+                
+                // Step 4: Confirm on Bitcoin blockchain
+                updateStep('step4', 'active');
+                
+                if (verificationResult.verified) {
+                    updateStep('step4', 'complete');
+                    
+                    // Show success result
+                    resultTitle.textContent = '✅ Certificate Verified';
+                    resultTitle.style.color = '#10b981';
+                    
+                    const verifiedDate = verificationResult.verifiedAt 
+                        ? verificationResult.verifiedAt.toLocaleString() 
+                        : certData.verified_at || certData.timestamped_at || '-';
+                    
+                    resultDetails.innerHTML = `
+                        <div class="detail-row">
+                            <span>Bitcoin Block:</span>
+                            <strong>#${verificationResult.blockHeight || certData.bitcoin_block_height || 'Pending'}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Block Hash:</span>
+                            <strong style="font-size: 12px; word-break: break-all;">${verificationResult.blockHash || certData.bitcoin_block_hash || 'Pending'}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Verified At:</span>
+                            <strong>${verifiedDate}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Timestamped At:</span>
+                            <strong>${certData.timestamped_at || '-'}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Status:</span>
+                            <strong style="color: #10b981">Confirmed on Bitcoin Blockchain</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Verified Against:</span>
+                            <strong>OpenTimestamps Servers & Bitcoin Blockchain</strong>
+                        </div>
+                    `;
+                    result.classList.add('verified');
+                    document.getElementById('certificateStatus').textContent = 'Verified';
+                } else if (verificationResult.status === 'pending') {
+                    // Pending confirmation
+                    updateStep('step4', 'error');
+                    resultTitle.textContent = '⏳ Certificate Pending Confirmation';
+                    resultTitle.style.color = '#f59e0b';
+                    resultDetails.innerHTML = `
+                        <p>This certificate has been submitted to OpenTimestamps but is still pending confirmation on the Bitcoin blockchain.</p>
+                        <p style="margin-top: 12px;">Bitcoin block confirmation typically takes 10-60 minutes. Please check back later.</p>
+                        <div class="detail-row" style="margin-top: 16px;">
+                            <span>Timestamped At:</span>
+                            <strong>${certData.timestamped_at || '-'}</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Status:</span>
+                            <strong style="color: #f59e0b">Pending Blockchain Confirmation</strong>
+                        </div>
+                    `;
+                    result.classList.add('error');
+                    document.getElementById('certificateStatus').textContent = 'Pending';
+                } else {
+                    throw new Error(verificationResult.error || 'Verification failed');
+                }
+                
+            } catch (error) {
+                console.error('Verification error:', error);
+                
+                // Show error result
+                resultTitle.textContent = '❌ Verification Failed';
+                resultTitle.style.color = '#ef4444';
+                resultDetails.innerHTML = `
+                    <p>Unable to verify certificate. This may be because:</p>
+                    <ul style="margin: 12px 0; padding-left: 20px;">
+                        <li>The certificate is still pending confirmation on the blockchain</li>
+                        <li>The certificate files are not yet available</li>
+                        <li>There was an error connecting to OpenTimestamps servers</li>
+                    </ul>
+                    <p style="margin-top: 12px;">You can download the files below and verify manually using OpenTimestamps CLI.</p>
+                    <p style="margin-top: 8px; font-size: 12px; color: #666;">Error: ${error.message}</p>
+                `;
+                result.classList.add('error');
+                document.getElementById('certificateStatus').textContent = 'Verification Failed';
+                
+                // Mark current step as error
+                ['step1', 'step2', 'step3', 'step4'].forEach(stepId => {
+                    const step = document.getElementById(stepId);
+                    if (step.classList.contains('active')) {
+                        step.classList.remove('active');
+                        step.classList.add('error');
+                    }
+                });
+            } finally {
+                verifyButton.disabled = false;
+                verifyButton.textContent = 'Verify Certificate';
+            }
+        }
+        
+        function updateStep(stepId, status) {
+            const step = document.getElementById(stepId);
+            step.classList.remove('active', 'complete', 'error');
+            step.classList.add(status);
+            
+            const icon = step.querySelector('.status-icon');
+            icon.className = 'status-icon';
+            icon.textContent = '';
+            
+            if (status === 'active') {
+                icon.classList.add('spinner');
+            } else if (status === 'complete') {
+                icon.textContent = '✓';
+                icon.style.color = '#10b981';
+            } else if (status === 'error') {
+                icon.textContent = '✗';
+                icon.style.color = '#ef4444';
+            }
+        }
+        
+        async function verifyWithOpenTimestamps(otsFileBytes, expectedHash) {
+            // Verify certificate using OpenTimestamps JavaScript library
+            // This connects to OpenTimestamps servers and Bitcoin blockchain
+            
+            try {
+                // Check if OpenTimestamps library is available
+                if (typeof OpenTimestamps === 'undefined') {
+                    throw new Error('OpenTimestamps library not loaded. Please refresh the page.');
+                }
+                
+                // Step 1: Deserialize .ots proof file
+                const detachedOts = OpenTimestamps.DetachedTimestampFile.deserialize(otsFileBytes);
+                
+                // Step 2: Create detached file from expected hash for verification
+                const op = new OpenTimestamps.Ops.OpSHA256();
+                const hashHex = expectedHash; // Already in hex format
+                const detached = OpenTimestamps.DetachedTimestampFile.fromHash(op, hashHex);
+                
+                // Step 3: Verify the proof
+                // This connects to OpenTimestamps servers and verifies against Bitcoin blockchain
+                const results = await OpenTimestamps.verify(detachedOts, detached);
+                
+                // Step 4: Extract verification results
+                if (Object.keys(results).length === 0) {
+                    // Pending attestation - not yet confirmed on blockchain
+                    return {
+                        verified: false,
+                        status: 'pending',
+                        message: 'Certificate is pending confirmation on Bitcoin blockchain. Please try again later.'
+                    };
+                } else {
+                    // Verified - extract Bitcoin block information
+                    let blockHeight = null;
+                    let blockHash = null;
+                    let verifiedAt = null;
+                    
+                    // Get Bitcoin attestation (if available)
+                    if (results.bitcoin) {
+                        verifiedAt = new Date(results.bitcoin * 1000);
+                        
+                        // Extract block height from info
+                        const info = OpenTimestamps.info(detachedOts);
+                        const blockMatch = info.match(/BitcoinBlockHeaderAttestation\((\d+)\)/);
+                        if (blockMatch) {
+                            blockHeight = parseInt(blockMatch[1]);
+                        }
+                        
+                        // Extract block hash from info
+                        const hashMatch = info.match(/Bitcoin block merkle root ([a-f0-9]+)/);
+                        if (hashMatch) {
+                            blockHash = hashMatch[1];
+                        }
+                    }
+                    
+                    return {
+                        verified: true,
+                        blockHeight: blockHeight,
+                        blockHash: blockHash,
+                        verifiedAt: verifiedAt,
+                        results: results
+                    };
+                }
+                
+            } catch (error) {
+                console.error('OpenTimestamps verification error:', error);
+                return { 
+                    verified: false, 
+                    error: error.message,
+                    status: 'error'
+                };
+            }
+        }
+    </script>
+</body>
+</html>

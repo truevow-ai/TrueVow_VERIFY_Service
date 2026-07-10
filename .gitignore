@@ -1,0 +1,33 @@
+# === Secrets (NEVER commit) ===
+.env
+.env.local
+.env.*.local
+*.secret
+*.pem
+*.key
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# === Node (if any tooling) ===
+node_modules/
+
+# === OS / editor ===
+.DS_Store
+Thumbs.db
+*.log
+
+# === Runtime artifacts ===
+public_storage/certs/*
+!public_storage/certs/.gitkeep
